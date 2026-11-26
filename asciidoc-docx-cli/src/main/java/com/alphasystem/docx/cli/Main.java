@@ -144,7 +144,7 @@ public class Main {
 
     if (StringUtils.isNotBlank(docBookContentPath)) {
       try {
-        saveDocBookContent(docBookContentPath, srcPath, documentInfo.getContent());
+        saveDocBookContent(docBookContentPath, docxPath, documentInfo.getContent());
       } catch (IOException ex) {
         System.out.printf("Unable save DocBook content.%n");
       }
