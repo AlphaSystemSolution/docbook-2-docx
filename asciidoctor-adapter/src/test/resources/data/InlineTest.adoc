@@ -41,3 +41,8 @@ Figure with width (128) and height (128)
 image::https://www.vectorlogo.zone/logos/java/java-icon.svg[Java Logo, 128,128]
 
 Inline image: image:https://www.vectorlogo.zone/logos/java/java-icon.svg[]
+
+Multiple Roles (`ArabicParagraph`, `text-justify`):
+
+[.ArabicParagraph.text-justify]
+مسلمٌ مسلمًا مسلمٍ مسلمانِ مسلمينِ مسلمينِ مسلمونَ مسلمينَ مسلمينَ مسلمةٌ مسلمةً مسلمةٍ مسلمتانِ مسلمتينِ مسلمتينِ مسلماتٌ مسلماتٍ مسلماتٍ

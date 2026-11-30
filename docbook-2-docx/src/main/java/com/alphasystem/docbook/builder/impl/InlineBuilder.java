@@ -1,8 +1,5 @@
 package com.alphasystem.docbook.builder.impl;
 
-import static org.apache.commons.lang3.ArrayUtils.isEmpty;
-import static org.apache.commons.lang3.StringUtils.isBlank;
-
 import com.alphasystem.docbook.builder.Builder;
 import com.alphasystem.docbook.handler.InlineHandlerFactory;
 import com.alphasystem.docbook.handler.InlineStyleHandler;
@@ -12,12 +9,12 @@ import com.alphasystem.docx4j.builder.wml.RPrBuilder;
 import com.alphasystem.docx4j.builder.wml.WmlBuilderFactory;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import org.docx4j.wml.R;
 import org.docx4j.wml.RPr;
 
 public abstract class InlineBuilder<S> extends AbstractBuilder<S> {
 
-  protected String[] styles;
   protected RBuilder runBuilder;
   protected InlineHandlerFactory handlerFactory = InlineHandlerFactory.getInstance();
 
@@ -28,16 +25,15 @@ public abstract class InlineBuilder<S> extends AbstractBuilder<S> {
   protected InlineBuilder(
       String childContentMethodName, String defaultStyle, S source, Builder<?> parent) {
     super(childContentMethodName, source, parent);
-    styles = isBlank(role) ? new String[] {defaultStyle} : role.split(" ");
   }
 
   protected RPr handleStyles() {
-    if (isEmpty(styles)) {
+    if (Objects.isNull(roles) || roles.isEmpty()) {
       return WmlBuilderFactory.getRPrBuilder().getObject();
     }
     RPrBuilder rPrBuilder;
     RPr rPr = null;
-    for (String style : styles) {
+    for (String style : roles) {
       rPrBuilder = new RPrBuilder(handleStyle(style), rPr);
       rPr = rPrBuilder.getObject();
     }

@@ -6,6 +6,8 @@ import com.alphasystem.docbook.builder.impl.BlockBuilder;
 import com.alphasystem.docbook.model.VariableListType;
 import com.alphasystem.docx4j.builder.wml.WmlAdapter;
 import com.alphasystem.docx4j.builder.wml.WmlBuilderFactory;
+import io.vavr.Tuple;
+import io.vavr.Tuple2;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -30,10 +32,9 @@ public abstract class AbstractParaBuilder<S> extends BlockBuilder<S> {
   protected void preProcess() {
     super.preProcess();
 
-    final var jc = getJc(role);
-    if (Objects.nonNull(jc)) {
-      role = null;
-    }
+    final var tuple = getParaProperties();
+    var role = tuple._1();
+    final var jc = tuple._2();
 
     paraProperties = WmlBuilderFactory.getPPrBuilder().withPStyle(role).getObject();
     if (Objects.nonNull(jc)) {
@@ -68,17 +69,18 @@ public abstract class AbstractParaBuilder<S> extends BlockBuilder<S> {
       var applyNumbering = false;
       if (AppUtil.isInstanceOf(ListBuilder.class, grandParent)) {
         final var listBuilder = ((ListBuilder<?>) grandParent);
-        final var _role = listBuilder.getRole();
-        if (Objects.nonNull(_role)) {
-          role = _role;
+        final var _roles = listBuilder.getRoles();
+        if (Objects.nonNull(_roles) && !_roles.isEmpty()) {
+          roles = _roles;
         } else {
-          role = configurationUtils.getDefaultListStyle();
+          roles = List.of(configurationUtils.getDefaultListStyle());
         }
         final var listInfo = listBuilder.getListInfo();
         numberId = listInfo.getNumber();
         level = listInfo.getLevel();
         applyNumbering = id.equals(listItemBuilder.getFirstParaId()) && numberId > -1;
       }
+      role = Objects.nonNull(roles) ? roles.getLast() : null;
       paraProperties = WmlAdapter.getListParagraphProperties(numberId, level, role, applyNumbering);
     }
   }
@@ -98,6 +100,26 @@ public abstract class AbstractParaBuilder<S> extends BlockBuilder<S> {
   @Override
   protected List<Object> doProcess(List<Object> processedChildContent) {
     return createPara(processedChildContent);
+  }
+
+  private Tuple2<String, JcEnumeration> getParaProperties() {
+    return getParaProperties(roles, Tuple.of(null, null));
+  }
+
+  private static Tuple2<String, JcEnumeration> getParaProperties(
+      List<String> roles, Tuple2<String, JcEnumeration> result) {
+    if (Objects.isNull(roles) || roles.isEmpty()) {
+      return result;
+    }
+    final var role = roles.getFirst();
+    final var jc = getJc(role);
+    var _result = Tuple.of(result._1(), result._2());
+    if (Objects.isNull(jc)) {
+      _result = _result.update1(role);
+    } else {
+      _result = _result.update2(jc);
+    }
+    return getParaProperties(roles.subList(1, roles.size()), _result);
   }
 
   private static JcEnumeration getJc(String role) {
