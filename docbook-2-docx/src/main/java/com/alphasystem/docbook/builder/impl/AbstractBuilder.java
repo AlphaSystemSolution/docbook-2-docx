@@ -18,7 +18,7 @@ public abstract class AbstractBuilder<S> implements Builder<S> {
   protected final ConfigurationUtils configurationUtils = ConfigurationUtils.getInstance();
   protected final BuilderFactory builderFactory = BuilderFactory.getInstance();
   protected String id;
-  protected String role;
+  protected List<String> roles;
   protected Builder<?> parent;
   protected S source;
   private final String childContentMethodName;
@@ -35,7 +35,7 @@ public abstract class AbstractBuilder<S> implements Builder<S> {
     this.source = source;
     this.parent = parent;
     this.id = Utils.getId(source);
-    this.role = (String) AppUtil.invokeMethod(source, "getRole");
+    this.roles = getRoles();
     this.childContentMethodName = childContentMethodName;
   }
 
@@ -74,11 +74,14 @@ public abstract class AbstractBuilder<S> implements Builder<S> {
   }
 
   @Override
-  public String getRole() {
-    if (Objects.isNull(role)) {
-      role = (String) AppUtil.invokeMethod(source, "getRole");
+  public List<String> getRoles() {
+    if (Objects.isNull(roles)) {
+      final var role = (String) AppUtil.invokeMethod(source, "getRole");
+      if (Objects.nonNull(role)) {
+        roles = Arrays.stream(role.split(" ")).toList();
+      }
     }
-    return role;
+    return roles;
   }
 
   protected List<Object> processChildContent(List<Object> childContent) {

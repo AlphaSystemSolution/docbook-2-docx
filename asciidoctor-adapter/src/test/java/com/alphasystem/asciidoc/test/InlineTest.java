@@ -5,6 +5,8 @@ import static org.testng.Assert.*;
 import org.docx4j.XmlUtils;
 import org.docx4j.wml.Br;
 import org.docx4j.wml.P;
+import org.docx4j.wml.R;
+import org.docx4j.wml.Text;
 import org.testng.annotations.Test;
 
 public class InlineTest extends AbstractTest {
@@ -123,5 +125,51 @@ public class InlineTest extends AbstractTest {
     addTestTitle("InlineTest document");
     processAdoc("InlineTest");
     addHorizontalLine();
+    assertLiteralRuns();
+    assertItalicRun();
+  }
+
+  private void assertLiteralRuns() {
+    final var literalRuns = findRuns("ArabicParagraph", "text-justify");
+    assertEquals(literalRuns.size(), 2);
+    literalRuns.forEach(
+        r -> {
+          final var rPr = r.getRPr();
+          assertNotNull(rPr);
+          assertNotNull(rPr.getRFonts());
+          assertEquals(rPr.getRFonts().getAscii(), "Courier New");
+        });
+  }
+
+  private void assertItalicRun() {
+    final var italicRuns = findRuns("italic");
+    assertFalse(italicRuns.isEmpty());
+    italicRuns.forEach(
+        r -> {
+          final var rPr = r.getRPr();
+          assertNotNull(rPr);
+          assertNotNull(rPr.getI());
+          assertTrue(rPr.getI().isVal());
+        });
+  }
+
+  private static java.util.List<R> findRuns(String... texts) {
+    return mainDocumentPart.getContent().stream()
+        .filter(P.class::isInstance)
+        .map(P.class::cast)
+        .flatMap(p -> p.getContent().stream())
+        .filter(R.class::isInstance)
+        .map(R.class::cast)
+        .filter(r -> java.util.Arrays.asList(texts).contains(getRunText(r)))
+        .toList();
+  }
+
+  private static String getRunText(R r) {
+    return r.getContent().stream()
+        .map(o -> XmlUtils.unwrap(o))
+        .filter(Text.class::isInstance)
+        .map(Text.class::cast)
+        .map(Text::getValue)
+        .collect(java.util.stream.Collectors.joining());
   }
 }

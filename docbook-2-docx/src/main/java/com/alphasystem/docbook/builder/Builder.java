@@ -8,7 +8,7 @@ public interface Builder<S> {
 
   Builder<?> getParent();
 
-  String getRole();
+  List<String> getRoles();
 
   List<Object> process();
 }
