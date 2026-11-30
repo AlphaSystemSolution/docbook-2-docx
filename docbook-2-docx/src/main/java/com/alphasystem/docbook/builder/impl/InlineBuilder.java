@@ -10,11 +10,13 @@ import com.alphasystem.docx4j.builder.wml.WmlBuilderFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import org.apache.commons.lang3.StringUtils;
 import org.docx4j.wml.R;
 import org.docx4j.wml.RPr;
 
 public abstract class InlineBuilder<S> extends AbstractBuilder<S> {
 
+  protected String defaultStyle;
   protected RBuilder runBuilder;
   protected InlineHandlerFactory handlerFactory = InlineHandlerFactory.getInstance();
 
@@ -25,15 +27,23 @@ public abstract class InlineBuilder<S> extends AbstractBuilder<S> {
   protected InlineBuilder(
       String childContentMethodName, String defaultStyle, S source, Builder<?> parent) {
     super(childContentMethodName, source, parent);
+    this.defaultStyle = defaultStyle;
   }
 
   protected RPr handleStyles() {
-    if (Objects.isNull(roles) || roles.isEmpty()) {
+    final var styles = new ArrayList<String>();
+    if (StringUtils.isNotBlank(defaultStyle)) {
+      styles.add(defaultStyle);
+    }
+    if (Objects.nonNull(roles)) {
+      styles.addAll(roles);
+    }
+    if (styles.isEmpty()) {
       return WmlBuilderFactory.getRPrBuilder().getObject();
     }
     RPrBuilder rPrBuilder;
     RPr rPr = null;
-    for (String style : roles) {
+    for (String style : styles) {
       rPrBuilder = new RPrBuilder(handleStyle(style), rPr);
       rPr = rPrBuilder.getObject();
     }
