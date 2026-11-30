@@ -17,8 +17,17 @@ plugins {
     id("io.github.sfali23.gradle-semantic-versioning-release")
 }
 
+// Tasks that should produce a snapshot build instead of failing version
+// determination when HEAD sits exactly on a release tag.
+val snapshotOnlyTasks = setOf("shadowjar")
+val snapshotOnly =
+    gradle.startParameter.taskNames.any { taskName ->
+        snapshotOnlyTasks.any { taskName.lowercase().contains(it) }
+    }
+
 semverrelease {
     addUnReleasedCommitsToTagComment.set(true)
+    if (snapshotOnly) snapshot.set(true)
 }
 
 rootProject.name = "docbook-2-docx-parent"
