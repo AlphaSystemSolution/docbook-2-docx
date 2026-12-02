@@ -46,3 +46,6 @@ Multiple Roles (`ArabicParagraph`, `text-justify`):
 
 [.ArabicParagraph.text-justify]
 مسلمٌ مسلمًا مسلمٍ مسلمانِ مسلمينِ مسلمينِ مسلمونَ مسلمينَ مسلمينَ مسلمةٌ مسلمةً مسلمةٍ مسلمتانِ مسلمتينِ مسلمتينِ مسلماتٌ مسلماتٍ مسلماتٍ
+
+[.text-center]
+== Test Heading

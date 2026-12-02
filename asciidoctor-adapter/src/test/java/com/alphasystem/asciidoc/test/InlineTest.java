@@ -4,6 +4,7 @@ import static org.testng.Assert.*;
 
 import org.docx4j.XmlUtils;
 import org.docx4j.wml.Br;
+import org.docx4j.wml.JcEnumeration;
 import org.docx4j.wml.P;
 import org.docx4j.wml.R;
 import org.docx4j.wml.Text;
@@ -127,6 +128,28 @@ public class InlineTest extends AbstractTest {
     addHorizontalLine();
     assertLiteralRuns();
     assertItalicRun();
+    assertCenteredHeading();
+  }
+
+  private void assertCenteredHeading() {
+    final var heading =
+        mainDocumentPart.getContent().stream()
+            .filter(P.class::isInstance)
+            .map(P.class::cast)
+            .filter(
+                p ->
+                    p.getContent().stream()
+                        .map(XmlUtils::unwrap)
+                        .filter(R.class::isInstance)
+                        .map(R.class::cast)
+                        .map(InlineTest::getRunText)
+                        .anyMatch("Test Heading"::equals))
+            .findFirst()
+            .orElse(null);
+    assertNotNull(heading);
+    assertNotNull(heading.getPPr());
+    assertNotNull(heading.getPPr().getJc());
+    assertEquals(heading.getPPr().getJc().getVal(), JcEnumeration.CENTER);
   }
 
   private void assertLiteralRuns() {

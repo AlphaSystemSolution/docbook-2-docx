@@ -23,6 +23,24 @@ public class Utils {
     return (String) AppUtil.invokeMethod(source, "getId");
   }
 
+  /**
+   * Checks whether the given role token represents a paragraph justification (e.g. {@code
+   * text-center}, {@code left}, {@code right}, {@code justify}).
+   *
+   * @param role the role token to check, may be null
+   * @return true if the token maps to a {@code w:jc} value
+   */
+  public static boolean isJustificationRole(String role) {
+    if (role == null) {
+      return false;
+    }
+    return role.startsWith("text-")
+        || switch (role) {
+          case "left", "center", "right", "justify" -> true;
+          default -> false;
+        };
+  }
+
   public static String getLinkText(List<Object> contents) {
     return getLinkText("", contents);
   }
