@@ -134,10 +134,7 @@ public final class DocBookRenderer {
       }
     }
     if (object instanceof Title title) {
-      final var label = Utils.getLinkText(title.getContent());
-      if (!label.isBlank()) {
-        context.putLabel(title.getId(), label);
-      }
+      context.putLabel(title.getId(), title);
     }
     final var node = parsed.getNode(object);
     if (isTable(node)) {

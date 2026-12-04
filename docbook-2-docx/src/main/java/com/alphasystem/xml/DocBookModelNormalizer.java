@@ -83,6 +83,9 @@ public final class DocBookModelNormalizer {
     }
     if (object != null) {
       normalizeMixedContent(element, object);
+      if (object instanceof Title title) {
+        ApplicationController.getContext().putLabel(title.getId(), title);
+      }
       if (object instanceof Entry entry) {
         wrapEntryContent(entry);
       }
