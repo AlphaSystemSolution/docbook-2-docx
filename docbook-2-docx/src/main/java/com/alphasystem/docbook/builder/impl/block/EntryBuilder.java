@@ -3,7 +3,6 @@ package com.alphasystem.docbook.builder.impl.block;
 import com.alphasystem.commons.util.AppUtil;
 import com.alphasystem.docbook.builder.Builder;
 import com.alphasystem.docbook.builder.impl.AbstractBuilder;
-import com.alphasystem.docx4j.builder.wml.PPrBuilder;
 import com.alphasystem.docx4j.builder.wml.WmlAdapter;
 import com.alphasystem.docx4j.builder.wml.WmlBuilderFactory;
 import com.alphasystem.docx4j.builder.wml.table.ColumnData;
@@ -19,10 +18,7 @@ import org.docbook.model.Align;
 import org.docbook.model.BasicVerticalAlign;
 import org.docbook.model.Entry;
 import org.docbook.model.VerticalAlign;
-import org.docx4j.wml.JcEnumeration;
-import org.docx4j.wml.P;
-import org.docx4j.wml.STVerticalJc;
-import org.docx4j.wml.TcPr;
+import org.docx4j.wml.*;
 
 public class EntryBuilder extends AbstractBuilder<Entry> {
 
@@ -67,12 +63,12 @@ public class EntryBuilder extends AbstractBuilder<Entry> {
                 final var processedContent = builderFactory.process(content, this);
                 if (UnmarshallerConstants.isParaTypes(content)) {
                   var p = (P) (processedContent.getFirst());
-                  final var ppr =
-                      new PPrBuilder(
-                              WmlBuilderFactory.getPPrBuilder().withJc(align).getObject(),
-                              p.getPPr())
-                          .getObject();
-                  p.setPPr(ppr);
+                  final var pPr = p.getPPr();
+                  if (pPr == null) {
+                    p.setPPr(WmlBuilderFactory.getPPrBuilder().withJc(align).getObject());
+                  } else if (pPr.getJc() == null && align != null) {
+                    pPr.setJc(WmlBuilderFactory.getJcBuilder().withVal(align).getObject());
+                  }
                   return Collections.singletonList(p);
                 } else {
                   return processedContent;

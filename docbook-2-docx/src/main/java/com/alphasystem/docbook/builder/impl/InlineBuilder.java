@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
+import org.docx4j.wml.P;
 import org.docx4j.wml.R;
 import org.docx4j.wml.RPr;
 
@@ -85,17 +86,17 @@ public abstract class InlineBuilder<S> extends AbstractBuilder<S> {
     result.add(r);
 
     final var rPr = r.getRPr();
-    final var updatedChildContent =
-        processedChildContent.stream()
-            .map(
-                content -> {
-                  final var childR = (R) content;
-                  childR.setRPr(new RPrBuilder(rPr, childR.getRPr()).getObject());
-                  return childR;
-                })
-            .toList();
+    processedChildContent.forEach(content -> applyRPr(content, rPr));
 
-    result.addAll(updatedChildContent);
+    result.addAll(processedChildContent);
     return result;
+  }
+
+  private void applyRPr(Object content, RPr rPr) {
+    if (content instanceof R childR) {
+      childR.setRPr(new RPrBuilder(rPr, childR.getRPr()).getObject());
+    } else if (content instanceof P.Hyperlink hyperlink) {
+      hyperlink.getContent().forEach(child -> applyRPr(child, rPr));
+    }
   }
 }

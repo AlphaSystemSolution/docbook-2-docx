@@ -28,7 +28,7 @@ public final class DocumentContext {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(DocumentContext.class);
   private final Map<String, String> listNumbersMap = new HashMap<>();
-  private final Map<String, String> idToLinkMap = new HashMap<>();
+  private final Map<String, Object> idToLinkMap = new HashMap<>();
   private final ConfigurationUtils configurationUtils = ConfigurationUtils.getInstance();
   private final ApplicationController applicationController = ApplicationController.getInstance();
   private final List<String> documentStyles;
@@ -180,20 +180,16 @@ public final class DocumentContext {
     return numberId;
   }
 
-  public void putLabel(String id, String label) {
+  public void putLabel(String id, Object label) {
     final var value = idToLinkMap.get(id);
-    if (StringUtils.isBlank(value)) {
+    final var blank = value == null || value instanceof CharSequence cs && StringUtils.isBlank(cs);
+    if (blank) {
       idToLinkMap.put(id, label);
     }
   }
 
-  public String getLabel(String id) {
-    var label = idToLinkMap.get(id);
-    if (StringUtils.isBlank(label)) {
-      // if no id -> label mapping is defined, then word "here" will be return for link display.
-      label = "here";
-    }
-    return label;
+  public Object getLabel(String id) {
+    return idToLinkMap.get(id);
   }
 
   public void setTableWidth(String width) {

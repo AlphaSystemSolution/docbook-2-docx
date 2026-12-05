@@ -2,7 +2,12 @@ package com.alphasystem.asciidoc.test;
 
 import static org.testng.Assert.assertEquals;
 
+import org.docx4j.XmlUtils;
+import org.docx4j.wml.JcEnumeration;
+import org.docx4j.wml.P;
 import org.docx4j.wml.Tbl;
+import org.docx4j.wml.Tc;
+import org.docx4j.wml.Tr;
 import org.testng.annotations.Test;
 
 /**
@@ -28,9 +33,15 @@ public class TableTest extends AbstractTest {
   public void testSimpleTable() {
     addTestTitle("Basic table test");
     processAdoc("table");
-    assertSize(2);
+    assertSize(4);
     final var content = mainDocumentPart.getContent();
-    assertEquals(getTableContentSize((Tbl) content.getLast()), 6);
+    assertEquals(getTableContentSize((Tbl) content.get(content.size() - 3)), 6);
+    final var table = (Tbl) content.getLast();
+    final var row = (Tr) XmlUtils.unwrap(table.getContent().getFirst());
+    final var cell = (Tc) XmlUtils.unwrap(row.getContent().getFirst());
+    final var paragraph = (P) XmlUtils.unwrap(cell.getContent().getFirst());
+    assertEquals(paragraph.getPPr().getPStyle().getVal(), "ArabicParagraph");
+    assertEquals(paragraph.getPPr().getJc().getVal(), JcEnumeration.BOTH);
     addHorizontalLine();
   }
 

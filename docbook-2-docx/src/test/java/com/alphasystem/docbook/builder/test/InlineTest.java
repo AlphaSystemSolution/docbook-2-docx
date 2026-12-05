@@ -5,11 +5,15 @@ import static org.testng.Assert.*;
 
 import com.alphasystem.commons.util.IdGenerator;
 import java.util.ArrayList;
+import java.util.stream.Stream;
+import org.docbook.model.Link;
 import org.docbook.model.SimplePara;
 import org.docx4j.XmlUtils;
 import org.docx4j.wml.Br;
 import org.docx4j.wml.P;
+import org.docx4j.wml.R;
 import org.docx4j.wml.Tbl;
+import org.docx4j.wml.Text;
 import org.testng.annotations.Test;
 
 public class InlineTest extends AbstractTest {
@@ -415,5 +419,63 @@ public class InlineTest extends AbstractTest {
     processContent(createArticle(contents.toArray()));
     assertSize(8);
     addHorizontalLine();
+  }
+
+  @Test(dependsOnMethods = "testTextAlignment")
+  public void linkWithArabicContentTest() {
+    final var target =
+        createFormalPara(
+            "arabic_link_target",
+            null,
+            createTitle("Heading ", createPhrase("arabicNormal", "فعل")),
+            createPara(IdGenerator.nextId(), "body"));
+    final var externalLink =
+        new Link()
+            .withHref("https://example.org")
+            .withContent("Link to ", createPhrase("arabicNormal", "سلم"));
+    final var internalLink = new Link().withLinkend(target);
+    final var article =
+        createArticle(
+            target,
+            createSimplePara(IdGenerator.nextId(), "External ", externalLink, "."),
+            createSimplePara(IdGenerator.nextId(), "Internal ", internalLink, "."));
+
+    addTestTitle("Link with Arabic text test");
+    processContent(article);
+    final var content = mainDocumentPart.getContent();
+    assertSize(4);
+    assertText(content.get(content.size() - 2), "External Link to سلم.");
+    assertText(content.getLast(), "Internal Heading فعل.");
+    assertArabicLinkRun((P) content.get(content.size() - 2), "سلم");
+    assertArabicLinkRun((P) content.getLast(), "فعل");
+    addHorizontalLine();
+  }
+
+  private static void assertArabicLinkRun(P paragraph, String text) {
+    final var run =
+        paragraph.getContent().stream()
+            .map(XmlUtils::unwrap)
+            .flatMap(
+                o ->
+                    o instanceof P.Hyperlink hyperlink
+                        ? hyperlink.getContent().stream()
+                        : Stream.of(o))
+            .map(XmlUtils::unwrap)
+            .filter(R.class::isInstance)
+            .map(R.class::cast)
+            .filter(
+                r ->
+                    r.getContent().stream()
+                        .map(XmlUtils::unwrap)
+                        .anyMatch(o -> o instanceof Text t && text.equals(t.getValue())))
+            .findFirst()
+            .orElse(null);
+    assertNotNull(run);
+    final var rPr = run.getRPr();
+    assertNotNull(rPr);
+    assertNotNull(rPr.getRtl());
+    assertTrue(rPr.getRtl().isVal());
+    assertNotNull(rPr.getRFonts());
+    assertNotNull(rPr.getRFonts().getCs());
   }
 }

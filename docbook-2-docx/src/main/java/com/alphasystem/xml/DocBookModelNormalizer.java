@@ -9,6 +9,7 @@ import com.alphasystem.docx4j.builder.wml.UnorderedList;
 import jakarta.xml.bind.annotation.XmlMixed;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.docbook.model.Entry;
 import org.docbook.model.ItemizedList;
@@ -53,12 +54,21 @@ public final class DocBookModelNormalizer {
       }
       if (object instanceof Title title) {
         final var parentNode = element.getParentNode();
-        final var parent =
-            parsed.getObject(
-                "info".equals(parentNode.getLocalName()) ? parentNode.getParentNode() : parentNode);
+        final var parentElement =
+            "info".equals(parentNode.getLocalName()) ? parentNode.getParentNode() : parentNode;
+        final var parent = parsed.getObject(parentElement);
         if (parent != null) {
           title.setId(Utils.getId(parent));
-          title.setRole(ConfigurationUtils.getInstance().getTitleStyle(level, parent.getClass()));
+          var role = ConfigurationUtils.getInstance().getTitleStyle(level, parent.getClass());
+          final var justifications = new ArrayList<String>();
+          collectJustificationRoles(title.getRole(), justifications);
+          if (parentElement instanceof Element element2) {
+            collectJustificationRoles(element2.getAttribute("role"), justifications);
+          }
+          if (!justifications.isEmpty()) {
+            role = String.join(" ", justifications) + " " + role;
+          }
+          title.setRole(role);
         }
       }
       final var label = element.getAttribute("xreflabel");
@@ -73,6 +83,9 @@ public final class DocBookModelNormalizer {
     }
     if (object != null) {
       normalizeMixedContent(element, object);
+      if (object instanceof Title title) {
+        ApplicationController.getContext().putLabel(title.getId(), title);
+      }
       if (object instanceof Entry entry) {
         wrapEntryContent(entry);
       }
@@ -134,6 +147,13 @@ public final class DocBookModelNormalizer {
         entry.getContent().add(child);
       }
     }
+  }
+
+  private static void collectJustificationRoles(String role, List<String> justifications) {
+    if (role == null || role.isBlank()) {
+      return;
+    }
+    Arrays.stream(role.split(" ")).filter(Utils::isJustificationRole).forEach(justifications::add);
   }
 
   static boolean isLineBreak(ProcessingInstruction instruction) {

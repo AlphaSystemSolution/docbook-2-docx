@@ -6,12 +6,14 @@ import com.alphasystem.commons.util.AppUtil;
 import com.alphasystem.docbook.ApplicationController;
 import com.alphasystem.docbook.builder.Builder;
 import com.alphasystem.docbook.builder.impl.InlineBuilder;
-import com.alphasystem.docbook.util.Utils;
+import com.alphasystem.docx4j.builder.wml.RPrBuilder;
 import com.alphasystem.docx4j.builder.wml.WmlAdapter;
 import com.alphasystem.docx4j.builder.wml.WmlBuilderFactory;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import org.apache.commons.lang3.StringUtils;
+import org.docbook.model.Title;
 import org.docx4j.wml.R;
 
 public abstract class LinkSupportBuilder<S> extends InlineBuilder<S> {
@@ -36,37 +38,38 @@ public abstract class LinkSupportBuilder<S> extends InlineBuilder<S> {
     }
   }
 
-  protected R getLinkLabel(List<Object> childContent) {
-    createRunBuilder();
-
+  protected List<Object> getLabelContent(List<Object> childContent) {
     // Try to populate link display text
     // first get from child content
     // then from getEndterm
     // if link is external then use `href`
-    // if link is internal then get text from the linked text
+    // if link is internal then get text from the linked element
     // if all of the above fails the default to "here".
-
-    var text = Utils.getLinkText(childContent);
-
-    if (StringUtils.isBlank(text)) {
-      final var renderer = ApplicationController.getContext().getDocBookRenderer();
-      final var endterm = AppUtil.invokeMethod(source, "getEndterm");
-      text = renderer == null ? (String) endterm : renderer.attribute(source, "endterm", endterm);
+    if (childContent != null && !childContent.isEmpty()) {
+      return childContent;
     }
-    if (StringUtils.isBlank(text)) {
-      if (external) text = href;
-      else text = ApplicationController.getContext().getLabel(href);
+    final var renderer = ApplicationController.getContext().getDocBookRenderer();
+    final var endterm = AppUtil.invokeMethod(source, "getEndterm");
+    var label =
+        renderer == null ? (String) endterm : renderer.attribute(source, "endterm", endterm);
+    if (StringUtils.isBlank(label)) {
+      if (external) {
+        label = href;
+      } else {
+        final var value = ApplicationController.getContext().getLabel(href);
+        if (value instanceof Title title) {
+          return title.getContent();
+        }
+        label = value instanceof CharSequence cs ? cs.toString() : null;
+        if (StringUtils.isBlank(label) && StringUtils.isNotBlank(href)) {
+          label = "#" + href;
+        }
+      }
     }
-    if (StringUtils.isBlank(text)) {
-      text = "here";
+    if (StringUtils.isBlank(label)) {
+      label = "here";
     }
-    final var lines = text.split("\\R", -1);
-    runBuilder.addContent(WmlAdapter.getText(lines[0]));
-    for (int i = 1; i < lines.length; i++) {
-      runBuilder.addContent(WmlBuilderFactory.getBrBuilder().getObject());
-      runBuilder.addContent(WmlAdapter.getText(lines[i]));
-    }
-    return runBuilder.getObject();
+    return Collections.singletonList(label);
   }
 
   @Override
@@ -81,7 +84,17 @@ public abstract class LinkSupportBuilder<S> extends InlineBuilder<S> {
     if (renderer != null) {
       renderer.consumeInstructions(source);
     }
-    return Collections.singletonList(getLinkLabel(childContent));
+    final var rPr = handleStyles();
+    final var result = new ArrayList<>();
+    for (Object content : getLabelContent(childContent)) {
+      for (Object built : builderFactory.process(content, this)) {
+        if (built instanceof R run) {
+          run.setRPr(new RPrBuilder(rPr, run.getRPr()).getObject());
+        }
+        result.add(built);
+      }
+    }
+    return result;
   }
 
   @Override

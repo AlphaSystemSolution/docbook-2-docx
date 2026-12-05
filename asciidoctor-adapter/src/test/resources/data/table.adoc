@@ -6,3 +6,11 @@
 |Cell in column 1, row 2 |Cell in column 2, row 2
 |Cell in column 1, row 3 |Cell in column 2, row 3
 |===
+
+.Custom roles in a cell
+|===
+a|
+[.ArabicParagraph.text-justify]
+مسلمٌ مسلمًا مسلمٍ مسلمانِ مسلمينِ مسلمينِ مسلمونَ مسلمينَ مسلمينَ مسلمةٌ مسلمةً مسلمةٍ مسلمتانِ مسلمتينِ مسلمتينِ مسلماتٌ مسلماتٍ مسلماتٍ
+
+|===
