@@ -49,3 +49,5 @@ Multiple Roles (`ArabicParagraph`, `text-justify`):
 
 [.text-center]
 == Test Heading
+
+[.small]#Link to <<id1>>.#
