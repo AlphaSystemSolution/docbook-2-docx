@@ -11,6 +11,7 @@
                 </listitem>
                 <listitem>
                     <simpara>Step 2b</simpara>
+                    <simpara role="DefaultTitle">Nested continuation paragraph.</simpara>
                 </listitem>
             </orderedlist>
         </listitem>

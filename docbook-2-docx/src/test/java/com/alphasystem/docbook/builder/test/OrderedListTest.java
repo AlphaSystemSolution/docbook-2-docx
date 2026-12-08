@@ -1,6 +1,12 @@
 package com.alphasystem.docbook.builder.test;
 
+import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertNotNull;
+import static org.testng.Assert.assertNull;
+
 import com.alphasystem.docx4j.builder.wml.WmlAdapter;
+import java.math.BigInteger;
+import org.docx4j.wml.P;
 import org.testng.annotations.Test;
 
 /**
@@ -36,7 +42,13 @@ public class OrderedListTest extends AbstractTest {
   public void testNestedOrderedList() {
     addTestTitle("Nested ordered list.");
     processContent(readXml("ordered-list-nested"));
-    assertSize(5);
+    assertSize(6);
+
+    final var content = mainDocumentPart.getContent();
+    final var nestedContinuation = (P) content.get(content.size() - 2);
+    assertNull(nestedContinuation.getPPr().getNumPr());
+    assertEquals(nestedContinuation.getPPr().getPStyle().getVal(), "DefaultTitle");
+    assertEquals(nestedContinuation.getPPr().getInd().getLeft(), BigInteger.valueOf(1440));
     addHorizontalLine();
   }
 
@@ -45,6 +57,18 @@ public class OrderedListTest extends AbstractTest {
     addTestTitle("Nested ordered list.");
     processContent(readXml("ordered-list-multi-para"));
     assertSize(3);
+
+    final var content = mainDocumentPart.getContent();
+    final var numberedPara = (P) content.get(content.size() - 3);
+    final var styledPara = (P) content.get(content.size() - 2);
+    final var secondListPara = (P) content.getLast();
+    assertNotNull(numberedPara.getPPr().getNumPr());
+    assertNull(styledPara.getPPr().getNumPr());
+    assertNotNull(secondListPara.getPPr().getNumPr());
+    assertEquals(numberedPara.getPPr().getPStyle().getVal(), "ListParagraph");
+    assertEquals(styledPara.getPPr().getPStyle().getVal(), "DefaultTitle");
+    assertEquals(styledPara.getPPr().getInd().getLeft(), BigInteger.valueOf(720));
+    assertEquals(secondListPara.getPPr().getPStyle().getVal(), "ListParagraph");
     addHorizontalLine();
   }
 }
