@@ -50,6 +50,10 @@ public abstract class ListBuilder<S> extends AbstractBuilder<S> {
 
   protected abstract void setListStyleName();
 
+  public String getListStyleName() {
+    return listStyleName;
+  }
+
   public ListInfo getListInfo() {
     return listInfo;
   }

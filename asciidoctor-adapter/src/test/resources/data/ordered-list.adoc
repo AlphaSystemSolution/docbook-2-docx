@@ -2,6 +2,9 @@
 
 . First
 +
-Another para
+[.DefaultTitle]
+Title
++
+Another para with default title
 . Second
 . Third

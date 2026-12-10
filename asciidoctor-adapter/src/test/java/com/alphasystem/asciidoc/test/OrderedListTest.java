@@ -1,5 +1,9 @@
 package com.alphasystem.asciidoc.test;
 
+import static org.testng.Assert.assertEquals;
+
+import java.math.BigInteger;
+import org.docx4j.wml.P;
 import org.testng.annotations.Test;
 
 /**
@@ -15,7 +19,11 @@ public class OrderedListTest extends AbstractTest {
   public void testOrderedList() {
     addTestTitle("Ordered list with \"arabic\" numeration.");
     processAdoc("ordered-list");
-    assertSize(4);
+    assertSize(5);
+    final var content = mainDocumentPart.getContent();
+    final var styledPara = (P) content.get(content.size() - 4);
+    assertEquals(styledPara.getPPr().getPStyle().getVal(), "DefaultTitle");
+    assertEquals(styledPara.getPPr().getInd().getLeft(), BigInteger.valueOf(720));
     addHorizontalLine();
   }
 

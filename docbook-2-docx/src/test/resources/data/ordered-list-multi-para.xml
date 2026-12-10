@@ -2,7 +2,7 @@
     <orderedlist numeration="arabic" xmlns="http://docbook.org/ns/docbook" version="5.0" xml:lang="en">
         <listitem>
             <simpara>First paragraph of list item, this should contain numeration.</simpara>
-            <simpara>Second paragraph of list item, this should not contain numeration, but should be indented properly.</simpara>
+            <simpara role="DefaultTitle">Second paragraph of list item, this should not contain numeration, but should use the custom paragraph style.</simpara>
         </listitem>
         <listitem>
             <simpara>Second bullet point.</simpara>

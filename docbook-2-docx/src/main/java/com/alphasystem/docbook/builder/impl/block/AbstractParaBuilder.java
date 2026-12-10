@@ -4,6 +4,7 @@ import com.alphasystem.commons.util.AppUtil;
 import com.alphasystem.docbook.builder.Builder;
 import com.alphasystem.docbook.builder.impl.BlockBuilder;
 import com.alphasystem.docbook.model.VariableListType;
+import com.alphasystem.docx4j.builder.wml.NumberingHelper;
 import com.alphasystem.docx4j.builder.wml.WmlAdapter;
 import com.alphasystem.docx4j.builder.wml.WmlBuilderFactory;
 import io.vavr.Tuple;
@@ -66,22 +67,38 @@ public abstract class AbstractParaBuilder<S> extends BlockBuilder<S> {
 
       var numberId = -1L;
       var level = -1L;
+      var leftIndent = -1L;
       var applyNumbering = false;
       if (AppUtil.isInstanceOf(ListBuilder.class, grandParent)) {
         final var listBuilder = ((ListBuilder<?>) grandParent);
-        final var _roles = listBuilder.getRoles();
-        if (Objects.nonNull(_roles) && !_roles.isEmpty()) {
-          roles = _roles;
-        } else {
-          roles = List.of(configurationUtils.getDefaultListStyle());
+        final var listRoles = listBuilder.getRoles();
+        if (Objects.isNull(roles) || roles.isEmpty()) {
+          roles =
+              Objects.nonNull(listRoles) && !listRoles.isEmpty()
+                  ? listRoles
+                  : List.of(configurationUtils.getDefaultListStyle());
         }
         final var listInfo = listBuilder.getListInfo();
         numberId = listInfo.getNumber();
         level = listInfo.getLevel();
         applyNumbering = id.equals(listItemBuilder.getFirstParaId()) && numberId > -1;
+        final var listItem =
+            NumberingHelper.getInstance().getListItem(listBuilder.getListStyleName());
+        if (Objects.nonNull(listItem) && level >= 0) {
+          leftIndent = listItem.getLeftIndent((int) level);
+        }
       }
-      role = Objects.nonNull(roles) ? roles.getLast() : null;
+      final var listParaProperties = getParaProperties();
+      role = listParaProperties._1();
       paraProperties = WmlAdapter.getListParagraphProperties(numberId, level, role, applyNumbering);
+      if (!applyNumbering && leftIndent >= 0) {
+        paraProperties.setInd(
+            WmlBuilderFactory.getPPrBaseBuilder().getIndBuilder().withLeft(leftIndent).getObject());
+      }
+      if (Objects.nonNull(listParaProperties._2())) {
+        paraProperties.setJc(
+            WmlBuilderFactory.getJcBuilder().withVal(listParaProperties._2()).getObject());
+      }
     }
   }
 
